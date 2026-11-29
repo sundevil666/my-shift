@@ -111,6 +111,7 @@ export const useAppStore = defineStore('app', () => {
     applyShiftAtmosphere();
     // A PWA update can reload the page before the debounced watcher writes this change.
     persistNow();
+    if (integrationSession()) void syncActivity(structuredClone(toRaw(data.value)));
   }
 
   function setTransportMode(mode: TransportMode) {

@@ -31,15 +31,33 @@ export async function authenticateWithGoogle(credential: string) {
 }
 
 export async function syncActivity(data: UserData) {
+  const previous = pendingSync;
+  let release!: () => void;
+  pendingSync = new Promise<void>((resolve) => { release = resolve; });
+  await previous;
+  try {
+    return await sendActivity(data);
+  } finally {
+    release();
+  }
+}
+
+let pendingSync: Promise<void> = Promise.resolve();
+
+async function sendActivity(data: UserData) {
   const session = integrationSession();
   if (!session) return false;
-  const response = await fetch('/api/account/schedule', {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.accessToken}` },
-    body: JSON.stringify(buildActivitySnapshot(data)),
-  });
-  if (response.status === 401) localStorage.removeItem(SESSION_KEY);
-  return response.ok;
+  try {
+    const response = await fetch('/api/account/schedule', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.accessToken}` },
+      body: JSON.stringify(buildActivitySnapshot(data)),
+    });
+    if (response.status === 401) localStorage.removeItem(SESSION_KEY);
+    return response.ok;
+  } catch {
+    return false;
+  }
 }
 
 export function signOutIntegration() {

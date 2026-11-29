@@ -1,0 +1,57 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
+import { nextTick } from 'vue';
+import { createDhlWorkProfile, defaultUserData } from 'src/core/defaults';
+import { browserStorage } from 'src/services/storage/storage';
+import { migrateUserData } from 'src/services/data-migration';
+import { useAppStore } from './app-store';
+
+vi.mock('quasar', () => ({ Dark: { set: vi.fn() } }));
+
+class MemoryStorage {
+  private values = new Map<string, string>();
+  getItem(key: string) { return this.values.get(key) ?? null; }
+  setItem(key: string, value: string) { this.values.set(key, value); }
+  removeItem(key: string) { this.values.delete(key); }
+}
+
+describe('sidebar shift persistence', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 23, 12));
+    vi.stubGlobal('window', {
+      setTimeout: globalThis.setTimeout,
+      clearTimeout: globalThis.clearTimeout,
+      addEventListener: vi.fn(),
+    });
+    vi.stubGlobal('document', { body: { dataset: {} } });
+    vi.stubGlobal('localStorage', new MemoryStorage());
+    setActivePinia(createPinia());
+  });
+
+  it('writes the selected shift immediately and restores it after reload', async () => {
+    const saved = structuredClone(defaultUserData);
+    saved.workProfiles = [createDhlWorkProfile()];
+    saved.onboardingCompleted = true;
+    browserStorage.save(saved);
+
+    const first = useAppStore();
+    await first.initialize();
+    first.setCurrentShift('shift-2');
+    expect(migrateUserData(browserStorage.load())?.workProfiles[0]?.pattern.sequence[0]).toBe('shift-2');
+
+    await nextTick();
+    vi.advanceTimersByTime(250);
+    expect(first.saveStatus).toBe('saved');
+
+    setActivePinia(createPinia());
+    const reloaded = useAppStore();
+    await reloaded.initialize();
+    expect(reloaded.pattern.sequence[0]).toBe('shift-2');
+  });
+});
