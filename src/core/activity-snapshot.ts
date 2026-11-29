@@ -4,6 +4,7 @@ import {
   dateKey,
   FIRST_BREAK_AFTER_SHIFT_START_MINUTES,
   resolvedShiftCodeForDate,
+  shiftCodeForDate,
   shiftDateTime,
   shiftEndDateTime,
 } from 'src/core/schedule';
@@ -13,7 +14,13 @@ export function buildActivitySnapshot(data: UserData, now = new Date()) {
   const profile =
     data.workProfiles.find((item) => item.id === data.activeWorkProfileId) ?? data.workProfiles[0];
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-  if (!profile) return { timezone, locale: data.settings.locale, preferences: {}, days: [] };
+  if (!profile) return { timezone, locale: data.settings.locale, selectedShift: null, preferences: {}, days: [] };
+  const selectionDate = new Date(now);
+  if (selectionDate.getDay() === 0 || selectionDate.getDay() === 6) {
+    selectionDate.setDate(selectionDate.getDate() + (selectionDate.getDay() === 0 ? 1 : 2));
+  }
+  const selectedShiftId = shiftCodeForDate(selectionDate, profile.pattern);
+  const selectedShift = profile.shifts.find((shift) => shift.id === selectedShiftId);
   const start = new Date(now);
   start.setDate(start.getDate() - 14);
   start.setHours(0, 0, 0, 0);
@@ -25,6 +32,9 @@ export function buildActivitySnapshot(data: UserData, now = new Date()) {
   return {
     timezone,
     locale: data.settings.locale,
+    selectedShift: selectedShift
+      ? { id: selectedShift.id, name: selectedShift.name, effectiveDate: dateKey(selectionDate) }
+      : null,
     preferences: { sleepDurationMinutes: data.settings.sleepHours * 60 },
     days,
   };

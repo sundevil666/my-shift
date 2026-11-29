@@ -32,4 +32,18 @@ describe('buildActivitySnapshot', () => {
     expect(snapshot.days.find((day) => day.date === '2026-08-12')?.dayType).toBe('vacation');
     expect(snapshot.days.find((day) => day.date === '2026-08-15')?.dayType).toBe('day_off');
   });
+
+  it('exposes the selected shift on Sunday for the next working week', () => {
+    const profile = createDhlWorkProfile();
+    profile.pattern.startDate = '2026-11-30';
+    profile.pattern.sequence = ['shift-2', 'shift-1', 'shift-3'];
+    const data = structuredClone(defaultUserData);
+    data.activeWorkProfileId = profile.id;
+    data.workProfiles = [profile];
+
+    const snapshot = buildActivitySnapshot(data, new Date(2026, 10, 29, 12));
+
+    expect(snapshot.selectedShift).toMatchObject({ id: 'shift-2', effectiveDate: '2026-11-30' });
+    expect(snapshot.days.find((day) => day.date === '2026-11-29')?.shift).toBeNull();
+  });
 });

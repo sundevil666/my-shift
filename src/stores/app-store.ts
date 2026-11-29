@@ -211,7 +211,7 @@ export const useAppStore = defineStore('app', () => {
       saveTimer = window.setTimeout(flushSave, 250);
       if (integrationSession()) {
         if (syncTimer) window.clearTimeout(syncTimer);
-        syncTimer = window.setTimeout(() => void syncActivity(structuredClone(toRaw(value))), 1_500);
+        syncTimer = window.setTimeout(() => void syncActivity(structuredClone(toRaw(value))), 300);
       }
     },
     { deep: true },

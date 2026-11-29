@@ -40,6 +40,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
     generatedAt: new Date().toISOString(),
     dataVersion: row.data_version,
     user: { id: row.id, timezone: payload.timezone, locale: payload.locale },
+    selectedShift: payload.selectedShift ?? null,
     range: { from: from ?? days[0]?.date ?? null, to: to ?? days.at(-1)?.date ?? null },
     preferences: payload.preferences ?? {},
     days,

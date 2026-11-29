@@ -156,6 +156,7 @@ const activityResponse = `{
   "generatedAt": "2026-08-15T12:30:00.000Z",
   "dataVersion": "sha256-version",
   "user": {"id":"uuid","timezone":"Europe/Bratislava","locale":"ru-RU"},
+  "selectedShift": {"id":"shift-3","name":"Night shift","effectiveDate":"2026-08-17"},
   "range": {"from":"2026-08-10","to":"2026-08-16"},
   "preferences": {"sleepDurationMinutes":480},
   "days": [{
