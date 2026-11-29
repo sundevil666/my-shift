@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 import { Dark } from 'quasar';
 import { computed, ref, toRaw, watch } from 'vue';
 import { createDhlWorkProfile, defaultUserData } from 'src/core/defaults';
-import { resolvedShiftCodeForDate } from 'src/core/schedule';
+import { resolvedShiftCodeForDate, weekDateRange } from 'src/core/schedule';
 import { browserStorage } from 'src/services/storage/storage';
 import { loadNativeUpdateBackup } from 'src/services/native-updater';
 import { migrateUserData } from 'src/services/data-migration';
@@ -95,7 +95,19 @@ export const useAppStore = defineStore('app', () => {
   }
 
   function setCurrentShift(code: string) {
-    rotatePattern(activeProfile.value, code);
+    const today = new Date();
+    const effectiveDate = new Date(today);
+    if (today.getDay() === 0 || today.getDay() === 6) {
+      effectiveDate.setDate(today.getDate() + (today.getDay() === 0 ? 1 : 2));
+    }
+    rotatePattern(activeProfile.value, code, effectiveDate);
+    const { startDate, endDate } = weekDateRange(effectiveDate);
+    activeProfile.value.calendarOverrides = activeProfile.value.calendarOverrides.filter(
+      (override) =>
+        override.type !== 'week-shift' ||
+        override.startDate !== startDate ||
+        override.endDate !== endDate,
+    );
     applyShiftAtmosphere();
   }
 
@@ -228,12 +240,12 @@ export const useAppStore = defineStore('app', () => {
   };
 });
 
-function rotatePattern(profile: WorkProfile, code: string) {
+function rotatePattern(profile: WorkProfile, code: string, date = new Date()) {
   const rotation = ['shift-1', 'shift-3', 'shift-2'];
   const index = rotation.indexOf(code);
   if (index < 0) return;
   profile.pattern.sequence = [...rotation.slice(index), ...rotation.slice(0, index)];
-  profile.pattern.startDate = mondayKey(new Date());
+  profile.pattern.startDate = mondayKey(date);
 }
 
 function mondayKey(date: Date): string {

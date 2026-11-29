@@ -69,7 +69,7 @@ import {
   FIRST_BREAK_AFTER_SHIFT_START_MINUTES,
   formatCountdown,
   nextWorkingShift,
-  resolvedShiftCodeForDate,
+  shiftCodeForDate,
   shiftDateTime,
   shiftEndDateTime,
 } from 'src/core/schedule';
@@ -85,8 +85,15 @@ const currentShift = computed(() =>
   currentWorkingShift(now.value, app.pattern, app.shifts, app.activeProfile.calendarOverrides),
 );
 const currentShiftCode = computed(() =>
-  resolvedShiftCodeForDate(now.value, app.pattern, app.activeProfile.calendarOverrides),
+  shiftCodeForDate(selectionDate.value, app.pattern),
 );
+const selectionDate = computed(() => {
+  const date = new Date(now.value);
+  if (date.getDay() === 0 || date.getDay() === 6) {
+    date.setDate(date.getDate() + (date.getDay() === 0 ? 1 : 2));
+  }
+  return date;
+});
 const shiftOptions = computed(() =>
   app.shifts.map((shift) => ({
     label: shift.nameKey ? t(shift.nameKey) : shift.name,
