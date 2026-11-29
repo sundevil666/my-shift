@@ -2035,13 +2035,15 @@ body {
 }
 
 .calendar-day.past {
-  background-color: var(--shift-color);
+  background-color: color-mix(in srgb, var(--shift-color) 38%, var(--app-surface, #fff));
   background-image: repeating-linear-gradient(
     135deg,
-    transparent 0 4px,
-    color-mix(in srgb, var(--shift-text) 12%, transparent) 4px 5px
+    transparent 0 5px,
+    color-mix(in srgb, var(--shift-text) 10%, transparent) 5px 6px
   );
-  border-color: color-mix(in srgb, var(--shift-text) 28%, transparent);
+  border-color: color-mix(in srgb, var(--shift-text) 18%, transparent);
+  color: color-mix(in srgb, var(--shift-text) 62%, var(--app-text-muted));
+  filter: grayscale(0.55);
 }
 
 .calendar-day.past .calendar-day__number {
