@@ -39,6 +39,7 @@ const routes: RouteRecordRaw[] = [
       { path: 'whats-new', component: () => appReadiness.loadRoute('/whats-new') },
       { path: 'support', component: () => appReadiness.loadRoute('/support') },
       { path: 'settings', component: () => appReadiness.loadRoute('/settings') },
+      { path: 'journey', component: () => appReadiness.loadRoute('/journey') },
       { path: 'privacy', component: () => appReadiness.loadRoute('/privacy') },
     ],
   },

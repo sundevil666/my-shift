@@ -87,6 +87,7 @@
           <div class="section-title">{{ $t('settings.transport') }}</div>
         </q-card-section>
         <q-card-section class="settings-card__body settings-transport">
+          <q-btn outline no-caps icon="map" to="/journey" :label="$t('journey.help')" />
           <q-btn-toggle
             :model-value="app.activeProfile.transport.mode"
             spread
@@ -125,6 +126,7 @@
             @filter="filterStops"
             @update:model-value="selectStop"
           />
+          <StopLocation v-if="app.activeProfile.transport.mode === 'bus'" :route="mapRoute" :stop="mapStop" />
         </q-card-section>
       </q-card>
 
@@ -476,6 +478,7 @@ import PatternsPage from 'pages/PatternsPage.vue';
 import RemindersPage from 'pages/RemindersPage.vue';
 import IntegrationAccountPage from 'pages/IntegrationAccountPage.vue';
 import AnimationLabPanel from 'components/AnimationLabPanel.vue';
+import StopLocation from 'src/components/StopLocation.vue';
 import { DHL_SCHEDULE_VALID_FROM, dhlBusRoutes } from 'src/core/dhl-bus-routes';
 import { matchesSearch } from 'src/core/search';
 import {
@@ -582,6 +585,8 @@ const allStops = computed(() =>
 const stopOptions = computed(() =>
   allStops.value.filter((stop) => matchesSearch(stop.label, stopQuery.value)),
 );
+const mapRoute = computed(() => dhlBusRoutes.find(r => r.id === app.activeProfile.transport.busRouteId));
+const mapStop = computed(() => mapRoute.value?.stops.find(s => s.id === app.activeProfile.transport.busStopId));
 const stopKey = computed(() => {
   const transport = app.activeProfile.transport;
   return transport.busRouteId && transport.busStopId

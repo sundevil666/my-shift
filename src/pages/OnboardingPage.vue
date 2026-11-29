@@ -72,6 +72,7 @@
               @filter="filterStops"
               @update:model-value="onStopSelected"
             />
+            <StopLocation :route="mapRoute" :stop="mapStop" />
           </template>
 
           <q-select
@@ -120,6 +121,7 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useQuasar } from 'quasar';
+import StopLocation from 'src/components/StopLocation.vue';
 import LanguageToggle from 'components/LanguageToggle.vue';
 import PageHeader from 'components/PageHeader.vue';
 import { dhlBusRoutes } from 'src/core/dhl-bus-routes';
@@ -132,6 +134,10 @@ const app = useAppStore();
 const router = useRouter();
 const $q = useQuasar();
 const { t } = useI18n();
+const mapRoute = computed(() => dhlBusRoutes.find((r) => r.id === routeId.value));
+const mapStop = computed(() =>
+  mapRoute.value?.stops.find((s) => s.id === stopKey.value?.split('|')[1]),
+);
 const company = ref<'dhl' | null>(null);
 const transportMode = ref<TransportMode | null>(null);
 const routeId = ref<string | null>(null);

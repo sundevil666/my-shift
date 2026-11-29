@@ -12,6 +12,7 @@ export type AppRoutePath =
   | '/whats-new'
   | '/support'
   | '/settings'
+  | '/journey'
   | '/privacy';
 
 type RouteLoader = () => Promise<Component>;
@@ -27,6 +28,7 @@ const routeLoaders: Record<AppRoutePath, RouteLoader> = {
   '/whats-new': () => import('pages/WhatsNewPage.vue'),
   '/support': () => import('pages/SupportPage.vue'),
   '/settings': () => import('pages/SettingsPage.vue'),
+  '/journey': () => import('pages/JourneyPage.vue'),
   '/privacy': () => import('pages/PrivacyPage.vue'),
 };
 
