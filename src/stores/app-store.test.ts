@@ -23,7 +23,7 @@ describe('sidebar shift persistence', () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 10, 23, 12));
+    vi.setSystemTime(new Date(2026, 10, 29, 12));
     vi.stubGlobal('window', {
       setTimeout: globalThis.setTimeout,
       clearTimeout: globalThis.clearTimeout,
@@ -37,13 +37,20 @@ describe('sidebar shift persistence', () => {
   it('writes the selected shift immediately and restores it after reload', async () => {
     const saved = structuredClone(defaultUserData);
     saved.workProfiles = [createDhlWorkProfile()];
+    saved.workProfiles[0]!.calendarOverrides.push({
+      id: 'week-override',
+      type: 'week-shift',
+      startDate: '2026-11-23',
+      endDate: '2026-11-29',
+      shiftId: 'shift-2',
+    });
     saved.onboardingCompleted = true;
     browserStorage.save(saved);
 
     const first = useAppStore();
     await first.initialize();
-    first.setCurrentShift('shift-2');
-    expect(migrateUserData(browserStorage.load())?.workProfiles[0]?.pattern.sequence[0]).toBe('shift-2');
+    first.setCurrentShift('shift-3');
+    expect(migrateUserData(browserStorage.load())?.workProfiles[0]?.pattern.sequence[0]).toBe('shift-3');
 
     await nextTick();
     expect(first.saveStatus).toBe('saved');
@@ -51,6 +58,6 @@ describe('sidebar shift persistence', () => {
     setActivePinia(createPinia());
     const reloaded = useAppStore();
     await reloaded.initialize();
-    expect(reloaded.pattern.sequence[0]).toBe('shift-2');
+    expect(reloaded.pattern.sequence[0]).toBe('shift-3');
   });
 });

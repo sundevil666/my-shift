@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { Dark } from 'quasar';
-import { computed, ref, toRaw, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { createDhlWorkProfile, defaultUserData } from 'src/core/defaults';
 import { resolvedShiftCodeForDate, weekDateRange } from 'src/core/schedule';
 import { browserStorage } from 'src/services/storage/storage';
@@ -112,7 +112,7 @@ export const useAppStore = defineStore('app', () => {
     applyShiftAtmosphere();
     // A PWA update can reload the page before the debounced watcher writes this change.
     persistNow();
-    if (integrationSession()) void syncActivity(structuredClone(toRaw(data.value)));
+    if (integrationSession()) void syncActivity(snapshotUserData(data.value));
   }
 
   function setTransportMode(mode: TransportMode) {
@@ -209,7 +209,7 @@ export const useAppStore = defineStore('app', () => {
     if (saveTimer) window.clearTimeout(saveTimer);
     saveTimer = undefined;
     pendingSave = undefined;
-    const snapshot = structuredClone(toRaw(data.value));
+    const snapshot = snapshotUserData(data.value);
     const result = browserStorage.save(snapshot);
     if (result.ok) lastSavedJson = JSON.stringify(snapshot);
     saveStatus.value = result.ok ? 'saved' : 'error';
@@ -220,7 +220,7 @@ export const useAppStore = defineStore('app', () => {
     (value) => {
       if (!initialized.value) return;
 
-      const snapshot = structuredClone(toRaw(value));
+      const snapshot = snapshotUserData(value);
       if (JSON.stringify(snapshot) === lastSavedJson) return;
       saveStatus.value = 'saving';
       pendingSave = snapshot;
@@ -228,7 +228,7 @@ export const useAppStore = defineStore('app', () => {
       saveTimer = window.setTimeout(flushSave, 250);
       if (integrationSession()) {
         if (syncTimer) window.clearTimeout(syncTimer);
-        syncTimer = window.setTimeout(() => void syncActivity(structuredClone(toRaw(value))), 300);
+        syncTimer = window.setTimeout(() => void syncActivity(snapshot), 300);
       }
     },
     { deep: true },
@@ -256,6 +256,10 @@ export const useAppStore = defineStore('app', () => {
     importUserData,
   };
 });
+
+function snapshotUserData(value: UserData): UserData {
+  return JSON.parse(JSON.stringify(value)) as UserData;
+}
 
 function rotatePattern(profile: WorkProfile, code: string, date = new Date()) {
   const rotation = ['shift-1', 'shift-3', 'shift-2'];
