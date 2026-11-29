@@ -109,6 +109,8 @@ export const useAppStore = defineStore('app', () => {
         override.endDate !== endDate,
     );
     applyShiftAtmosphere();
+    // A PWA update can reload the page before the debounced watcher writes this change.
+    persistNow();
   }
 
   function setTransportMode(mode: TransportMode) {
@@ -197,6 +199,14 @@ export const useAppStore = defineStore('app', () => {
     saveTimer = undefined;
     const result = browserStorage.save(pendingSave);
     pendingSave = undefined;
+    saveStatus.value = result.ok ? 'saved' : 'error';
+  }
+
+  function persistNow() {
+    if (saveTimer) window.clearTimeout(saveTimer);
+    saveTimer = undefined;
+    pendingSave = undefined;
+    const result = browserStorage.save(structuredClone(toRaw(data.value)));
     saveStatus.value = result.ok ? 'saved' : 'error';
   }
 
