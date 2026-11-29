@@ -1,5 +1,6 @@
 import type { ShiftDefinition, UserData, WorkProfile } from 'src/models/app';
 import { shiftColors } from 'src/core/shift-colors';
+import { dateKey } from 'src/core/schedule';
 
 export const dhlDefaultShifts: ShiftDefinition[] = [
   {
@@ -91,13 +92,6 @@ export function createDhlWorkProfile(): WorkProfile {
     },
     calendarOverrides: [],
   };
-}
-
-function dateKey(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
 }
 
 function mondayKey(date: Date): string {

@@ -144,6 +144,7 @@ import {
   shiftCodeForDate,
 } from 'src/core/schedule';
 import { overrideColors } from 'src/core/calendar-overrides';
+import { readableTextColor } from 'src/core/color-contrast';
 import { colorForShift, shiftColors } from 'src/core/shift-colors';
 import type { CalendarOverrideType } from 'src/models/app';
 
@@ -165,25 +166,13 @@ const overrideIcons: Record<CalendarOverrideType, string> = {
   'week-shift': 'edit_calendar',
 };
 
-const textColorFor = (color: string) => {
-  const hex = color.replace('#', '');
-  if (!/^[0-9a-f]{6}$/i.test(hex)) return '#17242a';
-  const luminance = [0, 2, 4]
-    .map((index) => Number.parseInt(hex.slice(index, index + 2), 16) / 255)
-    .map((channel) => (channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4))
-    .reduce((total, channel, index) => total + channel * [0.2126, 0.7152, 0.0722][index]!, 0);
-  const contrastWithWhite = 1.05 / (luminance + 0.05);
-  const contrastWithDark = (luminance + 0.05) / 0.064;
-  return contrastWithWhite >= contrastWithDark ? '#ffffff' : '#17242a';
-};
-
 const legendItems = computed(() => [
   ...app.shifts.map((shift) => ({
     id: shift.id,
     name: shift.nameKey ? t(shift.nameKey) : shift.name,
     time: `${shift.startTime}–${shift.endTime}`,
     color: colorForShift(shift.id),
-    textColor: textColorFor(colorForShift(shift.id)),
+    textColor: readableTextColor(colorForShift(shift.id)),
     overrideType: undefined,
     icon: '',
   })),
@@ -192,7 +181,7 @@ const legendItems = computed(() => [
     name: t('shifts.off'),
     time: '',
     color: dayOffColor,
-    textColor: textColorFor(dayOffColor),
+    textColor: readableTextColor(dayOffColor),
     overrideType: undefined,
     icon: '',
   },
@@ -201,7 +190,7 @@ const legendItems = computed(() => [
     name: t(`calendar.types.${type}`),
     time: '',
     color: overrideColors[type],
-    textColor: textColorFor(overrideColors[type]),
+    textColor: readableTextColor(overrideColors[type]),
     overrideType: type,
     icon: overrideIcons[type],
   })),
@@ -343,7 +332,7 @@ const months = computed(() =>
           override,
           icon: override ? overrideIcons[override.type] : '',
           color,
-          textColor: textColorFor(color),
+          textColor: readableTextColor(color),
           ariaLabel: `${new Intl.DateTimeFormat(locale.value, {
             day: 'numeric',
             month: 'long',
