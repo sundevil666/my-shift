@@ -46,7 +46,6 @@ describe('sidebar shift persistence', () => {
     expect(migrateUserData(browserStorage.load())?.workProfiles[0]?.pattern.sequence[0]).toBe('shift-2');
 
     await nextTick();
-    vi.advanceTimersByTime(250);
     expect(first.saveStatus).toBe('saved');
 
     setActivePinia(createPinia());

@@ -25,6 +25,7 @@ export const useAppStore = defineStore('app', () => {
   let atmosphereTimer: number | undefined;
   let saveTimer: number | undefined;
   let pendingSave: UserData | undefined;
+  let lastSavedJson: string | undefined;
   let initializationPromise: Promise<void> | undefined;
   let syncTimer: number | undefined;
   const activeProfile = computed<WorkProfile>(() => {
@@ -199,6 +200,7 @@ export const useAppStore = defineStore('app', () => {
     if (saveTimer) window.clearTimeout(saveTimer);
     saveTimer = undefined;
     const result = browserStorage.save(pendingSave);
+    if (result.ok) lastSavedJson = JSON.stringify(pendingSave);
     pendingSave = undefined;
     saveStatus.value = result.ok ? 'saved' : 'error';
   }
@@ -207,7 +209,9 @@ export const useAppStore = defineStore('app', () => {
     if (saveTimer) window.clearTimeout(saveTimer);
     saveTimer = undefined;
     pendingSave = undefined;
-    const result = browserStorage.save(structuredClone(toRaw(data.value)));
+    const snapshot = structuredClone(toRaw(data.value));
+    const result = browserStorage.save(snapshot);
+    if (result.ok) lastSavedJson = JSON.stringify(snapshot);
     saveStatus.value = result.ok ? 'saved' : 'error';
   }
 
@@ -216,8 +220,10 @@ export const useAppStore = defineStore('app', () => {
     (value) => {
       if (!initialized.value) return;
 
+      const snapshot = structuredClone(toRaw(value));
+      if (JSON.stringify(snapshot) === lastSavedJson) return;
       saveStatus.value = 'saving';
-      pendingSave = structuredClone(toRaw(value));
+      pendingSave = snapshot;
       if (saveTimer) window.clearTimeout(saveTimer);
       saveTimer = window.setTimeout(flushSave, 250);
       if (integrationSession()) {
